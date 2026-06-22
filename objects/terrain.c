@@ -1,9 +1,73 @@
-
 #include "../objects.h"
+#include <string.h>
 
 /* ================================================================
- * terrain.c — land, tree, fractaltree, giraffe
+ *  terrain.c — land, tree, fractaltree, giraffe
  * ================================================================ */
+
+/* ── skybox ────────────────────────────────────────────────────── */
+
+void Sky(double D)
+{
+   glPushMatrix();
+   glScaled(D,D,D);
+   glEnable(GL_TEXTURE_2D);
+   if (daylight)
+      glColor3f(1.0f, 1.0f, 1.0f);
+   else
+      glColor3f(0.15f, 0.15f, 0.22f);
+
+   glBindTexture(GL_TEXTURE_2D,sky[0]);   /* North: y=-1 */
+   glBegin(GL_QUADS);
+   glTexCoord2f(0,0); glVertex3f(-1,-1,-1);
+   glTexCoord2f(1,0); glVertex3f(+1,-1,-1);
+   glTexCoord2f(1,1); glVertex3f(+1,-1,+1);
+   glTexCoord2f(0,1); glVertex3f(-1,-1,+1);
+   glEnd();
+
+   glBindTexture(GL_TEXTURE_2D,sky[1]);   /* South: y=+1 */
+   glBegin(GL_QUADS);
+   glTexCoord2f(0,0); glVertex3f(+1,+1,-1);
+   glTexCoord2f(1,0); glVertex3f(-1,+1,-1);
+   glTexCoord2f(1,1); glVertex3f(-1,+1,+1);
+   glTexCoord2f(0,1); glVertex3f(+1,+1,+1);
+   glEnd();
+
+   glBindTexture(GL_TEXTURE_2D,sky[2]);   /* East: x=+1 */
+   glBegin(GL_QUADS);
+   glTexCoord2f(0,0); glVertex3f(+1,-1,-1);
+   glTexCoord2f(1,0); glVertex3f(+1,+1,-1);
+   glTexCoord2f(1,1); glVertex3f(+1,+1,+1);
+   glTexCoord2f(0,1); glVertex3f(+1,-1,+1);
+   glEnd();
+
+   glBindTexture(GL_TEXTURE_2D,sky[3]);   /* West: x=-1 */
+   glBegin(GL_QUADS);
+   glTexCoord2f(0,0); glVertex3f(-1,+1,-1);
+   glTexCoord2f(1,0); glVertex3f(-1,-1,-1);
+   glTexCoord2f(1,1); glVertex3f(-1,-1,+1);
+   glTexCoord2f(0,1); glVertex3f(-1,+1,+1);
+   glEnd();
+
+   glBindTexture(GL_TEXTURE_2D,sky[4]);   /* Up: z=+1 */
+   glBegin(GL_QUADS);
+   glTexCoord2f(0,0); glVertex3f(-1,-1,+1);
+   glTexCoord2f(1,0); glVertex3f(+1,-1,+1);
+   glTexCoord2f(1,1); glVertex3f(+1,+1,+1);
+   glTexCoord2f(0,1); glVertex3f(-1,+1,+1);
+   glEnd();
+
+   glBindTexture(GL_TEXTURE_2D,sky[5]);   /* Down: z=-1 */
+   glBegin(GL_QUADS);
+   glTexCoord2f(0,0); glVertex3f(-1,+1,-1);
+   glTexCoord2f(1,0); glVertex3f(+1,+1,-1);
+   glTexCoord2f(1,1); glVertex3f(+1,-1,-1);
+   glTexCoord2f(0,1); glVertex3f(-1,-1,-1);
+   glEnd();
+
+   glDisable(GL_TEXTURE_2D);
+   glPopMatrix();
+}
 
 /* ── land ──────────────────────────────────────────────────────── */
 
@@ -13,7 +77,7 @@ void land(double dx, double dy, double dz)
    glTranslated(0,0,0);
    glScaled(dx,dy,dz);
 
-   // Grass — tiled 6x6 to avoid looking over-stretched
+   //  Grass — tiled 6x6 to avoid looking over-stretched
    glColor3f(1,1,1);
    glNormal3f(0, 0, 1);
    if (ntex)
@@ -30,11 +94,11 @@ void land(double dx, double dy, double dz)
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
-   // River and road share z=0 with grass — polygon offset pushes them toward
-   // the viewer so they don't z-fight without disabling depth testing.
+   //  River and road share z=0 with grass — polygon offset pushes them toward
+   //  the viewer so they don't z-fight without disabling depth testing.
    glEnable(GL_POLYGON_OFFSET_FILL);
 
-   // River — offset -1 to sit above grass
+   //  River — offset -1 to sit above grass
    glPolygonOffset(-1,-1);
    glColor3f(1,1,1);
    if (ntex)
@@ -52,7 +116,7 @@ void land(double dx, double dy, double dz)
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
-   // Road — offset -2 to sit above river where they cross
+   //  Road — offset -2 to sit above river where they cross
    glPolygonOffset(-2,-2);
    glColor3f(1,1,1);
    if (ntex)
@@ -74,6 +138,39 @@ void land(double dx, double dy, double dz)
    glPopMatrix();
 }
 
+/* ── pond ──────────────────────────────────────────────────────── */
+
+void pond(double x, double y, double z, double rx, double ry)
+{
+   glPushMatrix();
+   glTranslated(x, y, z);
+
+   glColor3f(1, 1, 1);
+   glEnable(GL_POLYGON_OFFSET_FILL);
+   glPolygonOffset(-1, -1);   /* sit above grass, same level as river */
+
+   if (ntex)
+   {
+      glEnable(GL_TEXTURE_2D);
+      glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+      glBindTexture(GL_TEXTURE_2D, texture[TEX_WATER]);
+   }
+   glNormal3f(0, 0, 1);
+   glBegin(GL_TRIANGLE_FAN);
+   glTexCoord2f(0.5f, 0.5f);
+   glVertex3d(0, 0, 0);
+   for (int a = 0; a <= 360; a += 10)
+   {
+      glTexCoord2f(0.5f + 0.5f*Cos(a), 0.5f + 0.5f*Sin(a));
+      glVertex3d(rx*Cos(a), ry*Sin(a), 0);
+   }
+   glEnd();
+   if (ntex) glDisable(GL_TEXTURE_2D);
+
+   glDisable(GL_POLYGON_OFFSET_FILL);
+   glPopMatrix();
+}
+
 /* ── tree ──────────────────────────────────────────────────────── */
 
 void tree(double x, double y, double z, double s)
@@ -82,7 +179,7 @@ void tree(double x, double y, double z, double s)
    glTranslated(x,y,z);
    glScaled(s,s,s);
 
-   // Trunk — bark texture wrapped around a cylinder
+   //  Trunk — bark texture wrapped around a cylinder
    glColor3f(1,1,1);
    if (ntex)
    {
@@ -100,7 +197,7 @@ void tree(double x, double y, double z, double s)
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
-   // Leaves — cone fan at top of trunk
+   //  Leaves — cone fan at top of trunk
    glTranslated(0, 0, 1);
    glColor3f(1,1,1);
    if (ntex)
@@ -135,7 +232,7 @@ static void Cylinder(double rBase, double rTop, double height)
       double ca = Cos(a), sa = Sin(a);
       glNormal3d(ca, sa, 0);
       glVertex3d(rBase*ca, rBase*sa, 0);
-      glVertex3d(rTop*ca, rTop*sa, height);
+      glVertex3d(rTop*ca,  rTop*sa,  height);
    }
    glEnd();
 }
@@ -187,12 +284,12 @@ void fractaltree(double x, double y, double z, double s)
 static void Box_G(double x0, double x1, double y0, double y1, double z0, double z1)
 {
    glBegin(GL_QUADS);
-   glNormal3d( 0, 0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
-   glNormal3d( 0, 0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
-   glNormal3d( 0, -1, 0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
-   glNormal3d( 0, +1, 0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
-   glNormal3d(-1, 0, 0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
-   glNormal3d(+1, 0, 0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
+   glNormal3d( 0,  0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
+   glNormal3d( 0,  0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
+   glNormal3d( 0, -1,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
+   glNormal3d( 0, +1,  0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
+   glNormal3d(-1,  0,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
+   glNormal3d(+1,  0,  0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
    glEnd();
 }
 
@@ -216,9 +313,9 @@ void giraffe(double x, double y, double z, double s)
 
    glDisable(GL_TEXTURE_2D);
 
-   const double LEG_H = 0.55;
+   const double LEG_H  = 0.55;
    const double BODY_T = 0.20;
-   const double BZ  = LEG_H;
+   const double BZ     = LEG_H;
 
    // ---- Legs ----
    glColor3f(0.75, 0.52, 0.18);
@@ -289,4 +386,104 @@ void giraffe(double x, double y, double z, double s)
    glPopMatrix();
 }
 
+/* ── L-system plant ────────────────────────────────────────────── */
 
+#define LS_BUFSIZE 65536
+static char   ls_src[LS_BUFSIZE];
+static char   ls_tmp[LS_BUFSIZE];
+static double ls_rstack[512];
+
+static void ls_cylinder(double r0, double r1, double h)
+{
+   glBegin(GL_QUAD_STRIP);
+   for (int a = 0; a <= 360; a += 30)
+   {
+      glNormal3d(Cos(a), Sin(a), 0);
+      glVertex3d(r0*Cos(a), r0*Sin(a), 0);
+      glVertex3d(r1*Cos(a), r1*Sin(a), h);
+   }
+   glEnd();
+}
+
+/*
+ *  Draw an L-system plant at (x,y,z), overall scale s, initial yaw around Z.
+ *  axiom is expanded depth times by replacing every 'F' with rule, then
+ *  interpreted by a turtle that starts pointing up (+Z):
+ *    F   draw a tapered branch cylinder forward and advance
+ *    +   rotate left  by angle degrees (around local Y)
+ *    -   rotate right by angle degrees (around local Y)
+ *    [   push turtle state
+ *    ]   pop turtle state
+ *  segLen, angle, and radius are all tunable per call.
+ */
+void lsystem(double x, double y, double z, double s, double yaw,
+             const char* axiom, const char* rule, int depth,
+             double segLen, double angle, double radius)
+{
+   /* Expand axiom: substitute F → rule, depth times */
+   strncpy(ls_src, axiom, LS_BUFSIZE-1);
+   ls_src[LS_BUFSIZE-1] = '\0';
+   for (int iter = 0; iter < depth; iter++)
+   {
+      int j = 0;
+      for (int k = 0; ls_src[k] && j < LS_BUFSIZE-2; k++)
+      {
+         if (ls_src[k] == 'F')
+         {
+            for (const char* rp = rule; *rp && j < LS_BUFSIZE-2; rp++)
+               ls_tmp[j++] = *rp;
+         }
+         else
+            ls_tmp[j++] = ls_src[k];
+      }
+      ls_tmp[j] = '\0';
+      memcpy(ls_src, ls_tmp, (size_t)j + 1);
+   }
+
+   glPushMatrix();
+   glTranslated(x, y, z);
+   glScaled(s, s, s);
+   glRotated(yaw, 0, 0, 1);   /* face the plant in different horizontal directions */
+   glDisable(GL_TEXTURE_2D);
+
+   int    rtop = 0;
+   double r    = radius;
+
+   for (const char* p = ls_src; *p; p++)
+   {
+      switch (*p)
+      {
+         case 'F':
+         {
+            /* Blend brown (thick trunk) → green (thin tips) by relative radius */
+            float blend = (float)(r / radius);
+            if (blend > 1.0f) blend = 1.0f;
+            glColor3f(0.40f*blend + 0.12f*(1.0f-blend),
+                      0.22f*blend + 0.55f*(1.0f-blend),
+                      0.05f*blend + 0.08f*(1.0f-blend));
+            ls_cylinder(r, r * 0.80, segLen);
+            glTranslated(0, 0, segLen);
+            r *= 0.80;
+            /* Leaf cluster: this F is the last in its branch */
+            if (*(p+1) == ']' || *(p+1) == '\0')
+            {
+               glColor3f(0.12f, 0.58f, 0.12f);
+               glutSolidSphere(segLen * 0.45, 5, 5);
+            }
+            break;
+         }
+         case '+': glRotated(+angle, 0, 1, 0); break;
+         case '-': glRotated(-angle, 0, 1, 0); break;
+         case '[':
+            glPushMatrix();
+            ls_rstack[rtop++] = r;
+            break;
+         case ']':
+            glPopMatrix();
+            if (rtop > 0) r = ls_rstack[--rtop];
+            break;
+      }
+   }
+
+   glPopMatrix();
+}

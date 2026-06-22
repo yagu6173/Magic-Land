@@ -1,8 +1,7 @@
-
 #include "../objects.h"
 
 /* ================================================================
- * vehicles.c — plane, car, bus, boat
+ *  vehicles.c — plane, car, bus, boat
  * ================================================================ */
 
 /* ── plane ─────────────────────────────────────────────────────── */
@@ -13,15 +12,15 @@ static void Canopy(double th, double ph)
    glVertex3d(Sin(th)*Cos(ph), Sin(ph), Cos(th)*Cos(ph));
 }
 
-void SolidPlane(double x, double y, double z,
+void SolidPlane(double x,  double y,  double z,
                 double dx, double dy, double dz,
                 double ux, double uy, double uz,
                 double s)
 {
-   const double wid = 0.05;
+   const double wid  =  0.05;
    const double nose = +0.50;
-   const double cone = 0.20;
-   const double wing = 0.00;
+   const double cone =  0.20;
+   const double wing =  0.00;
    const double strk = -0.20;
    const double tail = -0.50;
 
@@ -56,7 +55,7 @@ void SolidPlane(double x, double y, double z,
       glNormal3f(1, Cos(th+15), Sin(th+15));
       glTexCoord2f((th+15)/360.0, 0); glVertex3f(nose, 0, 0);
       glNormal3f(1, Cos(th), Sin(th));
-      glTexCoord2f(th/360.0, 1);   glVertex3f(cone, wid*Cos(th),  wid*Sin(th));
+      glTexCoord2f(th/360.0, 1);      glVertex3f(cone, wid*Cos(th),    wid*Sin(th));
       glNormal3f(1, Cos(th+30), Sin(th+30));
       glTexCoord2f((th+30)/360.0, 1); glVertex3f(cone, wid*Cos(th+30), wid*Sin(th+30));
    }
@@ -115,9 +114,9 @@ void SolidPlane(double x, double y, double z,
    }
    glBegin(GL_TRIANGLES);
    glNormal3d(0, 1, 0);
-   glTexCoord2f(0,0); glVertex3d(wing, 0.0, wid);
-   glTexCoord2f(1,0); glVertex3d(tail, 0.0, wid);
-   glTexCoord2f(1,1); glVertex3d(tail, 0.0, 0.5);
+   glTexCoord2f(0,0); glVertex3d(wing, 0.0,  wid);
+   glTexCoord2f(1,0); glVertex3d(tail, 0.0,  wid);
+   glTexCoord2f(1,1); glVertex3d(tail, 0.0,  0.5);
    glNormal3d(0, 1, 0);
    glTexCoord2f(1,1); glVertex3d(tail, 0.0, -0.5);
    glTexCoord2f(1,0); glVertex3d(tail, 0.0, -wid);
@@ -150,7 +149,7 @@ static void DrawWheel(double r, double ri, double hw)
    glBegin(GL_QUAD_STRIP);
    for (int a = 0; a <= 360; a += 20)
    {
-      glVertex3d(+hw, r*Cos(a), r*Sin(a));
+      glVertex3d(+hw,  r*Cos(a),  r*Sin(a));
       glVertex3d(+hw, ri*Cos(a), ri*Sin(a));
    }
    glEnd();
@@ -160,7 +159,7 @@ static void DrawWheel(double r, double ri, double hw)
    for (int a = 0; a <= 360; a += 20)
    {
       glVertex3d(-hw, ri*Cos(a), ri*Sin(a));
-      glVertex3d(-hw, r*Cos(a), r*Sin(a));
+      glVertex3d(-hw,  r*Cos(a),  r*Sin(a));
    }
    glEnd();
 }
@@ -230,10 +229,10 @@ void car(double x, double y, double z, double s, double th)
    glVertex3f(+0.25,+0.4,0.50); glVertex3f(+0.25,+0.4,0.68);
    glVertex3f(+0.25,+0.05,0.68); glVertex3f(+0.25,+0.05,0.50);
    glVertex3f(+0.25,-0.05,0.50); glVertex3f(+0.25,-0.05,0.68);
-   glVertex3f(+0.25,-0.4,0.68); glVertex3f(+0.25,-0.4,0.50);
+   glVertex3f(+0.25,-0.4,0.68);  glVertex3f(+0.25,-0.4,0.50);
    glNormal3f(-1, 0, 0);
    glVertex3f(-0.25,+0.05,0.50); glVertex3f(-0.25,+0.05,0.68);
-   glVertex3f(-0.25,+0.4,0.68); glVertex3f(-0.25,+0.4,0.50);
+   glVertex3f(-0.25,+0.4,0.68);  glVertex3f(-0.25,+0.4,0.50);
    glVertex3f(-0.25,-0.4,0.50); glVertex3f(-0.25,-0.4,0.68);
    glVertex3f(-0.25,-0.05,0.68); glVertex3f(-0.25,-0.05,0.50);
    glNormal3f(0, +1, 0);
@@ -262,10 +261,10 @@ void car(double x, double y, double z, double s, double th)
 
    // ---- Wheels ----
    glColor3f(0.12, 0.12, 0.12);
-   glPushMatrix(); glTranslated(+0.38, +0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
-   glPushMatrix(); glTranslated(-0.38, +0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
-   glPushMatrix(); glTranslated(+0.38, -0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
-   glPushMatrix(); glTranslated(-0.38, -0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
+   glPushMatrix(); glTranslated(+0.25, +0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
+   glPushMatrix(); glTranslated(-0.25, +0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
+   glPushMatrix(); glTranslated(+0.25, -0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
+   glPushMatrix(); glTranslated(-0.25, -0.6, 0.18); DrawWheel(0.18, 0.07, 0.09); glPopMatrix();
 
    glPopMatrix();
 }
@@ -275,12 +274,12 @@ void car(double x, double y, double z, double s, double th)
 static void Box_V(double x0, double x1, double y0, double y1, double z0, double z1)
 {
    glBegin(GL_QUADS);
-   glNormal3d( 0, 0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
-   glNormal3d( 0, 0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
-   glNormal3d( 0, -1, 0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
-   glNormal3d( 0, +1, 0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
-   glNormal3d(-1, 0, 0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
-   glNormal3d(+1, 0, 0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
+   glNormal3d( 0,  0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
+   glNormal3d( 0,  0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
+   glNormal3d( 0, -1,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
+   glNormal3d( 0, +1,  0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
+   glNormal3d(-1,  0,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
+   glNormal3d(+1,  0,  0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
    glEnd();
 }
 
@@ -305,11 +304,11 @@ static void Wheel(double cx, double cy, double cz, double r, double ri, double h
       for (int a = 0; a <= 360; a += 20)
       {
          if (side > 0) {
-            glVertex3d(xs, cy+r*Cos(a), cz+r*Sin(a));
+            glVertex3d(xs, cy+r*Cos(a),  cz+r*Sin(a));
             glVertex3d(xs, cy+ri*Cos(a), cz+ri*Sin(a));
          } else {
             glVertex3d(xs, cy+ri*Cos(a), cz+ri*Sin(a));
-            glVertex3d(xs, cy+r*Cos(a), cz+r*Sin(a));
+            glVertex3d(xs, cy+r*Cos(a),  cz+r*Sin(a));
          }
       }
       glEnd();
@@ -331,11 +330,11 @@ void bus(double x, double y, double z, double s)
 
    glDisable(GL_TEXTURE_2D);
 
-   const double BX = 0.24;
-   const double BY = 1.02;
+   const double BX  = 0.24;
+   const double BY  = 1.02;
    const double BZ0 = 0.20;
    const double BZ1 = 0.74;
-   const double WR = 0.16;
+   const double WR  = 0.16;
    const double WRI = 0.07;
    const double WHW = 0.06;
 
@@ -369,7 +368,7 @@ void bus(double x, double y, double z, double s)
    for (int i = 0; i < 5; i++)
    {
       double ya = -0.76 + i * 0.28;
-      double yb = ya + 0.22;
+      double yb =  ya   + 0.22;
       glBegin(GL_QUADS);
       glNormal3d(-1, 0, 0);
       glVertex3d(-BX,ya,wz0); glVertex3d(-BX,yb,wz0); glVertex3d(-BX,yb,wz1); glVertex3d(-BX,ya,wz1);
@@ -394,7 +393,7 @@ void bus(double x, double y, double z, double s)
    glColor3f(0.05, 0.05, 0.08);
    glBegin(GL_QUADS);
    glVertex3d(-BX+0.06,+BY,0.70); glVertex3d(+BX-0.06,+BY,0.70);
-   glVertex3d(+BX-0.06,+BY,BZ1); glVertex3d(-BX+0.06,+BY,BZ1);
+   glVertex3d(+BX-0.06,+BY,BZ1);  glVertex3d(-BX+0.06,+BY,BZ1);
    glEnd();
 
    glDisable(GL_POLYGON_OFFSET_FILL);
@@ -403,18 +402,18 @@ void bus(double x, double y, double z, double s)
    glColor3f(0.96, 0.96, 0.82);
    glBegin(GL_QUADS);
    glVertex3d(-BX+0.02,+BY,BZ0+0.04); glVertex3d(-0.06,+BY,BZ0+0.04);
-   glVertex3d(-0.06, +BY,BZ0+0.13); glVertex3d(-BX+0.02,+BY,BZ0+0.13);
-   glVertex3d(+0.06, +BY,BZ0+0.04); glVertex3d(+BX-0.02,+BY,BZ0+0.04);
-   glVertex3d(+BX-0.02,+BY,BZ0+0.13); glVertex3d(+0.06, +BY,BZ0+0.13);
+   glVertex3d(-0.06,   +BY,BZ0+0.13); glVertex3d(-BX+0.02,+BY,BZ0+0.13);
+   glVertex3d(+0.06,   +BY,BZ0+0.04); glVertex3d(+BX-0.02,+BY,BZ0+0.04);
+   glVertex3d(+BX-0.02,+BY,BZ0+0.13); glVertex3d(+0.06,   +BY,BZ0+0.13);
    glEnd();
 
    glNormal3d(0, -1, 0);
    glColor3f(0.82, 0.04, 0.04);
    glBegin(GL_QUADS);
    glVertex3d(-BX+0.02,-BY,BZ0+0.04); glVertex3d(-0.06,-BY,BZ0+0.04);
-   glVertex3d(-0.06, -BY,BZ0+0.13); glVertex3d(-BX+0.02,-BY,BZ0+0.13);
-   glVertex3d(+0.06, -BY,BZ0+0.04); glVertex3d(+BX-0.02,-BY,BZ0+0.04);
-   glVertex3d(+BX-0.02,-BY,BZ0+0.13); glVertex3d(+0.06, -BY,BZ0+0.13);
+   glVertex3d(-0.06,   -BY,BZ0+0.13); glVertex3d(-BX+0.02,-BY,BZ0+0.13);
+   glVertex3d(+0.06,   -BY,BZ0+0.04); glVertex3d(+BX-0.02,-BY,BZ0+0.04);
+   glVertex3d(+BX-0.02,-BY,BZ0+0.13); glVertex3d(+0.06,   -BY,BZ0+0.13);
    glEnd();
 
    double wcx = BX + WHW;
@@ -436,8 +435,8 @@ void boat(double x, double y, double z, double s)
 
    glDisable(GL_TEXTURE_2D);
 
-   const double L = 0.50;
-   const double W = 0.20;
+   const double L  = 0.50;
+   const double W  = 0.20;
    const double LB = 0.44;
    const double WB = 0.09;
    const double HT = 0.12;
@@ -447,8 +446,8 @@ void boat(double x, double y, double z, double s)
    for (int th = 0; th <= 360; th += 20)
    {
       glNormal3f(Cos(th), Sin(th), 0);
-      glVertex3d( L*Cos(th), W*Sin(th), HT);
-      glVertex3d(LB*Cos(th), WB*Sin(th), 0);
+      glVertex3d( L*Cos(th),  W*Sin(th), HT);
+      glVertex3d(LB*Cos(th), WB*Sin(th),  0);
    }
    glEnd();
 
@@ -482,13 +481,13 @@ void boat(double x, double y, double z, double s)
    glColor3f(0.96, 0.95, 0.88);
    glBegin(GL_TRIANGLES);
    glNormal3f(+1, 0, 0);
-   glVertex3d(0,  0,  MAST_TOP);
-   glVertex3d(0,  0,  HT + 0.05);
-   glVertex3d(0,  0.34, HT + 0.22);
+   glVertex3d(0,    0,    MAST_TOP);
+   glVertex3d(0,    0,    HT + 0.05);
+   glVertex3d(0,    0.34, HT + 0.22);
    glNormal3f(-1, 0, 0);
-   glVertex3d(0,  0.34, HT + 0.22);
-   glVertex3d(0,  0,  HT + 0.05);
-   glVertex3d(0,  0,  MAST_TOP);
+   glVertex3d(0,    0.34, HT + 0.22);
+   glVertex3d(0,    0,    HT + 0.05);
+   glVertex3d(0,    0,    MAST_TOP);
    glEnd();
 
    glPopMatrix();

@@ -2,23 +2,27 @@
 #define OBJECTS_H
 #include "CSCIx229.h"
 
-// Shared rendering state defined in hw3.c
+// Shared rendering state defined in magic.c
 extern unsigned int texture[];
+extern unsigned int sky[];
 extern int ntex;
+extern int daylight;
 
 // Texture indices
-#define TEX_TRUNK  0
-#define TEX_PLANE  1
-#define TEX_WATER  2
-#define TEX_BRICK  3
-#define TEX_WOOD  4
-#define TEX_GRASS  5
-#define TEX_LEAF  6
-#define TEX_ROAD  7
-#define TEX_WINDOW 8
+#define TEX_TRUNK    0
+#define TEX_PLANE    1
+#define TEX_WATER    2
+#define TEX_BRICK    3
+#define TEX_WOOD     4
+#define TEX_GRASS    5
+#define TEX_LEAF     6
+#define TEX_ROAD     7
+#define TEX_WINDOW   8
 
 // Object draw functions
+void Sky(double D);
 void land(double dx, double dy, double dz);
+void pond(double x, double y, double z, double rx, double ry);
 void house(double x, double y, double z, double dx, double dy, double dz, double th);
 void tree(double x, double y, double z, double s);
 void SolidPlane(double x, double y, double z,
@@ -36,7 +40,8 @@ void bus(double x, double y, double z, double s);
 void busstop(double x, double y, double z, double s);
 void fractaltree(double x, double y, double z, double s);
 void trafficlight(double x, double y, double z, double s);
+void lsystem(double x, double y, double z, double s, double yaw,
+             const char* axiom, const char* rule, int depth,
+             double segLen, double angle, double radius);
 
 #endif
-
-
