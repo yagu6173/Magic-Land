@@ -1,5 +1,5 @@
 /*
- *  Final Project
+ *  Final Project: Magic Land
  *
  *
  *  Key bindings:
@@ -48,18 +48,18 @@ double FV_Ey = -3.0;
 double FV_Ez = 1;
 
 // Lighting parameters
-int light     =   1;  //  Lighting enabled
-int smooth    =   1;  //  Smooth/flat shading
-int ambient   =  60;  //  Ambient intensity (%)
-int diffuse   =  60;  //  Diffuse intensity (%)
-int specular  =   0;  //  Specular intensity (%)
-int emission  =   0;  //  Emission intensity (%)
-int shininess =   0;  //  Shininess (power of two, -1..7)
-float shiny   =   1;  //  Shininess (actual GL value)
+int light     =   1;  
+int smooth    =   1;  
+int ambient   =  60;  
+int diffuse   =  60;  
+int specular  =   0;  
+int emission  =   0;  
+int shininess =   0;  
+float shiny   =   1;  
 int zh        =  90;  //  Azimuth of orbiting light
 float zlight  =   3;  //  Elevation of light
 
-// Textures — indexed by TEX_* constants in objects.h
+// Textures — indexed in objects.h
 unsigned int texture[9];
 int ntex = 1;
 
@@ -68,7 +68,7 @@ int sky_on  = 1;
 unsigned int sky[6];   /* 0=N 1=S 2=E 3=W 4=up 5=down */
 
 // Day / night mode
-int daylight = 1;      /* 1=day (orbiting sun), 0=night (lamp + headlights) */
+int daylight = 1;  
 
 // Fog
 int fog        = 0;
@@ -80,11 +80,8 @@ double carY  = -1.5;
 double carTh = 180.0;
 int    carControl = 0;  /* 0 = arrow keys move view, 1 = arrow keys drive car */
 
-/*
- *  Circle-vs-AABB overlap test.
- *  Returns 1 if a circle of radius r centred at (cx,cy) overlaps the box
- *  [x0,x1] x [y0,y1] (in world xy).
- */
+// overlap test- Returns 1 if overlap detected
+
 static int hitBox(double cx, double cy, double r,
                   double x0, double x1, double y0, double y1)
 {
@@ -94,14 +91,7 @@ static int hitBox(double cx, double cy, double r,
    return (dx*dx + dy*dy) < (r*r);
 }
 
-/*
- *  Returns 1 if the car's bounding disc (radius 0.40) centred at (cx,cy)
- *  overlaps either house's footprint.
- *
- *  House 1: house(2, 1.5, 0, 0.5,0.5,0.5, 0)   → x∈[1.5,2.5]  y∈[1.0,2.0]
- *  House 2: house(-2,-1,  0, 0.3,0.2,0.5,90)   → x∈[-2.2,-1.8] y∈[-1.3,-0.7]
- *  (House 2 is rotated 90° so its local dx/dy axes swap in world space.)
- */
+// Car collision detection
 static int carCollide(double cx, double cy)
 {
    const double R = 0.40;
@@ -163,11 +153,10 @@ void display()
                 0, 0, 1);
    }
 
-   //  Draw skybox: rotation-only view so it follows the eye; no depth writes
-   //  so all scene geometry always passes the depth test and appears on top.
+   //  Draw skybox
    if (sky_on)
    {
-      glDisable(GL_FOG);        /* fog at infinite distance just greys the sky */
+      glDisable(GL_FOG);        // Disable the fog to clear the sky
       glDisable(GL_LIGHTING);
       glDepthMask(GL_FALSE);
       GLfloat mv[16];
@@ -180,8 +169,6 @@ void display()
       glDepthMask(GL_TRUE);
    }
 
-   //  Fog — EXP2 gives a density-squared falloff that looks more natural than linear.
-   //  Color matches day (grey) or night (dark blue-grey) so fog blends with the sky.
    if (fog)
    {
       float fogColor[4] = {0.70f, 0.70f, 0.70f, 1.0f};
@@ -206,7 +193,7 @@ void display()
 
       if (daylight)
       {
-         //  --- Daylight: single orbiting sun (LIGHT0) ---
+         //  Daylight (LIGHT0) 
          float Ambient[]  = {0.01f*ambient,  0.01f*ambient,  0.01f*ambient,  1.0f};
          float Diffuse[]  = {0.01f*diffuse,  0.01f*diffuse,  0.01f*diffuse,  1.0f};
          float Specular[] = {0.01f*specular, 0.01f*specular, 0.01f*specular, 1.0f};
@@ -230,13 +217,13 @@ void display()
       }
       else
       {
-         //  --- Nightlight: streetlamp (LIGHT1) + car headlights (LIGHT2/3) ---
-         //  Nearly-dark blue-grey global ambient
+         //  Nightlight: 
+         // streetlamp (LIGHT1) + car headlights (LIGHT2/3)
          float GlobAmb[] = {0.03f, 0.03f, 0.06f, 1.0f};
          glLightModelfv(GL_LIGHT_MODEL_AMBIENT, GlobAmb);
          glDisable(GL_LIGHT0);
 
-         //  Streetlamp at world (0.5, 1.2, ~1.5) — warm yellow point light
+         //  Streetlamp
          float LampPos[]  = {0.50f, 1.20f, 1.50f, 1.0f};
          float LampAmb[]  = {0.05f, 0.04f, 0.01f, 1.0f};
          float LampDiff[] = {0.90f, 0.80f, 0.40f, 1.0f};
@@ -250,9 +237,7 @@ void display()
          glLightf (GL_LIGHT1, GL_LINEAR_ATTENUATION,    0.4f);
          glLightf (GL_LIGHT1, GL_QUADRATIC_ATTENUATION, 0.05f);
 
-         //  Car headlights — spotlights tracking the car's current position and heading.
-         //  Local headlight centres (±0.17, +0.9, 0.32) scaled by 0.5 = (±0.085, 0.45, 0.16).
-         //  Rotated by carTh around z then translated by (carX, carY, 0).
+         //  Car headlights 
          double cosA = Cos(carTh), sinA = Sin(carTh);
          float HLAmb[]  = {0.01f, 0.01f, 0.01f, 1.0f};
          float HLDiff[] = {0.95f, 0.95f, 0.85f, 1.0f};
@@ -261,8 +246,8 @@ void display()
          float HLDir[]  = {(float)(-sinA), (float)cosA, -0.15f};
 
          float HL2Pos[] = {
-            (float)(carX + 0.085*cosA - 0.45*sinA),   /* right headlight x */
-            (float)(carY + 0.085*sinA + 0.45*cosA),   /* right headlight y */
+            (float)(carX + 0.085*cosA - 0.45*sinA),   //right headlight x
+            (float)(carY + 0.085*sinA + 0.45*cosA),   //right headlight y
             0.16f, 1.0f };
          glEnable(GL_LIGHT2);
          glLightfv(GL_LIGHT2, GL_AMBIENT,        HLAmb);
@@ -277,8 +262,8 @@ void display()
          glLightf (GL_LIGHT2, GL_QUADRATIC_ATTENUATION, 0.8f);
 
          float HL3Pos[] = {
-            (float)(carX - 0.085*cosA - 0.45*sinA),   /* left headlight x */
-            (float)(carY - 0.085*sinA + 0.45*cosA),   /* left headlight y */
+            (float)(carX - 0.085*cosA - 0.45*sinA),   //left headlight x
+            (float)(carY - 0.085*sinA + 0.45*cosA),   //left headlight y
             0.16f, 1.0f };
          glEnable(GL_LIGHT3);
          glLightfv(GL_LIGHT3, GL_AMBIENT,              HLAmb);
@@ -308,18 +293,19 @@ void display()
    tree(-1, 1,0, 0.2);
    car(carX, carY, 0, 0.5, carTh);
    streetlamp(0.5,  1.2, 0, 1.0);
-   stopsign(  0.5, -1.8, 0, 1.0);
+   //stopsign(  0.5, -1.8, 0, 1.0);
    bridge(-1, 0, 0, 1.0);
    boat(-2.0, 2.0, 0.01, 0.65);
-   giraffe(1.7, -2.0, 0, 0.5);
+   //giraffe(1.7, -2.0, 0, 0.5);
    bus(0.05, 1.5, 0, 0.45);
-   busstop(0.55, 1.5, 0, 0.80);
+   //busstop(0.55, 1.5, 0, 0.80);
    fractaltree(2.5, 2.5, 0, 0.55);
-   trafficlight(0.5, -0.6, 0, 0.85);
+   //trafficlight(0.5, -0.6, 0, 0.85);
+   
    /* L-system plants — grammar strings: F draws a segment, +/- branch, [/] push/pop */
    lsystem(-0.5, -1, 0, 0.55,   0, "F", "F[+F][-F]",         4, 0.30, 25.0, 0.06);
-   lsystem(-2.5,-2.5, 0, 0.50,  30, "F", "FF[+F]F[-F]F",       3, 0.25, 22.0, 0.07);
-   lsystem( 1.0,-2.5, 0, 0.48,  75, "F", "F[+F]F[-F][F]",      4, 0.18, 20.0, 0.04);
+   //lsystem(-2.5,-2.5, 0, 0.50,  30, "F", "FF[+F]F[-F]F",       3, 0.25, 22.0, 0.07);
+   //lsystem( 1.0,-2.5, 0, 0.48,  75, "F", "F[+F]F[-F][F]",      4, 0.18, 20.0, 0.04);
    lsystem( 2.5,-2.0, 0, 0.45, 120, "F", "F[-F][+F][-F][+F]",  3, 0.22, 32.0, 0.05);
 
    glDisable(GL_LIGHTING);
@@ -364,9 +350,7 @@ void display()
    glutSwapBuffers();
 }
 
-/*
- *  GLUT idle — animate the orbiting light
- */
+//   Animate the orbiting light
 void idle()
 {
    double t = glutGet(GLUT_ELAPSED_TIME)/2000.0;
@@ -374,14 +358,11 @@ void idle()
    glutPostRedisplay();
 }
 
-/*
- *  GLUT special key handler
- */
 void special(int key,int x,int y)
 {
    if (carControl)
    {
-      /* Car control mode: arrows steer and drive the car */
+      // Car control with arrows key steering
       const double speed = 0.15;
       if      (key == GLUT_KEY_LEFT)  carTh -= 5;
       else if (key == GLUT_KEY_RIGHT) carTh += 5;
@@ -399,7 +380,7 @@ void special(int key,int x,int y)
       }
       carTh = fmod(carTh + 360.0, 360.0);
    }
-   else if (mode != 2)
+   else if (mode != 1)
    {
       if      (key == GLUT_KEY_RIGHT) th += 5;
       else if (key == GLUT_KEY_LEFT)  th -= 5;
@@ -422,9 +403,8 @@ void special(int key,int x,int y)
    glutPostRedisplay();
 }
 
-/*
- *  GLUT keyboard handler
- */
+
+
 void key(unsigned char ch,int x,int y)
 {
    if      (ch == 27)                    exit(0);
@@ -465,9 +445,7 @@ void key(unsigned char ch,int x,int y)
    glutPostRedisplay();
 }
 
-/*
- *  GLUT reshape handler
- */
+
 void reshape(int width,int height)
 {
    asp = (height>0) ? (double)width/height : 1;
@@ -475,9 +453,6 @@ void reshape(int width,int height)
    Project();
 }
 
-/*
- *  Entry point
- */
 int main(int argc,char* argv[])
 {
    glutInit(&argc,argv);
@@ -493,7 +468,7 @@ int main(int argc,char* argv[])
    glutKeyboardFunc(key);
    glutIdleFunc(idle);
 
-   //  Load textures from the textures/ subfolder
+   //  Load textures
    texture[TEX_TRUNK]  = LoadTexBMP("textures/trunk.bmp");
    texture[TEX_PLANE]  = LoadTexBMP("textures/plane.bmp");
    texture[TEX_WATER]  = LoadTexBMP("textures/water.bmp");
@@ -509,7 +484,7 @@ int main(int argc,char* argv[])
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
       glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
    }
-   //  Skybox — 6 individual face textures (GL_CLAMP_TO_EDGE avoids seam artefacts)
+   //  Skybox — 6 faces
    sky[0] = LoadTexBMP("clouds1/clouds1_north.bmp");
    sky[1] = LoadTexBMP("clouds1/clouds1_south.bmp");
    sky[2] = LoadTexBMP("clouds1/clouds1_east.bmp");

@@ -94,8 +94,6 @@ void land(double dx, double dy, double dz)
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
-   //  River and road share z=0 with grass — polygon offset pushes them toward
-   //  the viewer so they don't z-fight without disabling depth testing.
    glEnable(GL_POLYGON_OFFSET_FILL);
 
    //  River — offset -1 to sit above grass
@@ -406,15 +404,7 @@ static void ls_cylinder(double r0, double r1, double h)
 }
 
 /*
- *  Draw an L-system plant at (x,y,z), overall scale s, initial yaw around Z.
- *  axiom is expanded depth times by replacing every 'F' with rule, then
- *  interpreted by a turtle that starts pointing up (+Z):
- *    F   draw a tapered branch cylinder forward and advance
- *    +   rotate left  by angle degrees (around local Y)
- *    -   rotate right by angle degrees (around local Y)
- *    [   push turtle state
- *    ]   pop turtle state
- *  segLen, angle, and radius are all tunable per call.
+ *  Draw an L-system plant at (x,y,z)
  */
 void lsystem(double x, double y, double z, double s, double yaw,
              const char* axiom, const char* rule, int depth,
@@ -455,12 +445,7 @@ void lsystem(double x, double y, double z, double s, double yaw,
       {
          case 'F':
          {
-            /* Blend brown (thick trunk) → green (thin tips) by relative radius */
-            float blend = (float)(r / radius);
-            if (blend > 1.0f) blend = 1.0f;
-            glColor3f(0.40f*blend + 0.12f*(1.0f-blend),
-                      0.22f*blend + 0.55f*(1.0f-blend),
-                      0.05f*blend + 0.08f*(1.0f-blend));
+            glColor3f(0.40f, 0.22f, 0.05f);
             ls_cylinder(r, r * 0.80, segLen);
             glTranslated(0, 0, segLen);
             r *= 0.80;
