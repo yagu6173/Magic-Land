@@ -1,20 +1,21 @@
-
 #include "../objects.h"
 
 /* ================================================================
- * constructions.c — house, fence, bridge, busstop
+ *  constructions.c — house, fence, bridge, busstop
  * ================================================================ */
 
 /* ── house ─────────────────────────────────────────────────────── */
 
 void house(double x, double y, double z, double dx, double dy, double dz, double th)
 {
+   disc_table[n_disc++] = (Disc){x, y, sqrt(dx*dx+dy*dy)};
+
    glPushMatrix();
    glTranslated(x,y,z);
    glRotated(th,0,0,1);
    glScaled(dx,dy,dz);
 
-   // Walls — brick texture
+   //  Walls — brick texture
    if (ntex)
    {
       glEnable(GL_TEXTURE_2D);
@@ -23,25 +24,25 @@ void house(double x, double y, double z, double dx, double dy, double dz, double
    }
    glBegin(GL_QUADS);
    glColor3f(1,1,1);
-   // Right wall
+   //  Right wall
    glNormal3f(+1, 0, 0);
    glTexCoord2f(0,1); glVertex3f(+1,-1,2);
    glTexCoord2f(0,0); glVertex3f(+1,-1,0);
    glTexCoord2f(1,0); glVertex3f(+1,+1,0);
    glTexCoord2f(1,1); glVertex3f(+1,+1,2);
-   // Left wall
+   //  Left wall
    glNormal3f(-1, 0, 0);
    glTexCoord2f(0,0); glVertex3f(-1,-1,0);
    glTexCoord2f(0,1); glVertex3f(-1,-1,2);
    glTexCoord2f(1,1); glVertex3f(-1,+1,2);
    glTexCoord2f(1,0); glVertex3f(-1,+1,0);
-   // Back wall
+   //  Back wall
    glNormal3f(0, +1, 0);
    glTexCoord2f(0,1); glVertex3f(-1,+1,2);
    glTexCoord2f(1,1); glVertex3f(+1,+1,2);
    glTexCoord2f(1,0); glVertex3f(+1,+1,0);
    glTexCoord2f(0,0); glVertex3f(-1,+1,0);
-   // Front wall
+   //  Front wall
    glNormal3f(0, -1, 0);
    glTexCoord2f(0,1); glVertex3f(-1,-1,2);
    glTexCoord2f(1,1); glVertex3f(+1,-1,2);
@@ -50,11 +51,11 @@ void house(double x, double y, double z, double dx, double dy, double dz, double
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
-   // Door and window sit on the front face — offset to avoid z-fighting
+   //  Door and window sit on the front face — offset to avoid z-fighting
    glEnable(GL_POLYGON_OFFSET_FILL);
    glPolygonOffset(-1, -1);
 
-   // Door — wood texture
+   //  Door — wood texture
    if (ntex)
    {
       glEnable(GL_TEXTURE_2D);
@@ -71,7 +72,7 @@ void house(double x, double y, double z, double dx, double dy, double dz, double
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
-   // Window — window texture
+   //  Window — window texture
    if (ntex)
    {
       glEnable(GL_TEXTURE_2D);
@@ -90,7 +91,7 @@ void house(double x, double y, double z, double dx, double dy, double dz, double
 
    glDisable(GL_POLYGON_OFFSET_FILL);
 
-   // Roof — wood texture
+   //  Roof — wood texture
    if (ntex)
    {
       glEnable(GL_TEXTURE_2D);
@@ -101,23 +102,23 @@ void house(double x, double y, double z, double dx, double dy, double dz, double
    glColor3f(1,1,1);
    glNormal3f( 1, 0, 1);
    glTexCoord2f(0.5,1); glVertex3f( 0, 0,3);
-   glTexCoord2f(0,0); glVertex3f( 1, 1,2);
-   glTexCoord2f(1,0); glVertex3f( 1,-1,2);
+   glTexCoord2f(0,0);   glVertex3f( 1, 1,2);
+   glTexCoord2f(1,0);   glVertex3f( 1,-1,2);
 
    glNormal3f(-1, 0, 1);
    glTexCoord2f(0.5,1); glVertex3f( 0, 0,3);
-   glTexCoord2f(0,0); glVertex3f(-1, 1,2);
-   glTexCoord2f(1,0); glVertex3f(-1,-1,2);
+   glTexCoord2f(0,0);   glVertex3f(-1, 1,2);
+   glTexCoord2f(1,0);   glVertex3f(-1,-1,2);
 
    glNormal3f(0, -1, 1);
    glTexCoord2f(0.5,1); glVertex3f( 0, 0,3);
-   glTexCoord2f(0,0); glVertex3f( 1,-1,2);
-   glTexCoord2f(1,0); glVertex3f(-1,-1,2);
+   glTexCoord2f(0,0);   glVertex3f( 1,-1,2);
+   glTexCoord2f(1,0);   glVertex3f(-1,-1,2);
 
    glNormal3f(0, +1, 1);
    glTexCoord2f(0.5,1); glVertex3f( 0, 0,3);
-   glTexCoord2f(0,0); glVertex3f( 1, 1,2);
-   glTexCoord2f(1,0); glVertex3f(-1, 1,2);
+   glTexCoord2f(0,0);   glVertex3f( 1, 1,2);
+   glTexCoord2f(1,0);   glVertex3f(-1, 1,2);
    glEnd();
    if (ntex) glDisable(GL_TEXTURE_2D);
 
@@ -126,25 +127,26 @@ void house(double x, double y, double z, double dx, double dy, double dz, double
 
 /* ── fence ─────────────────────────────────────────────────────── */
 
-#define POST_W 0.025
-#define POST_H 0.28
+#define POST_W  0.025
+#define POST_H  0.28
 #define RAIL_RH 0.022
 #define RAIL_RD 0.014
-#define MAX_SP 0.30
+#define MAX_SP  0.30
 
 static void Post(double x, double y, double z)
 {
    double pw = POST_W, ph = POST_H;
+
    glBegin(GL_QUADS);
    glNormal3d( 0, -1, 0);
-   glVertex3d(x-pw,y-pw,z);  glVertex3d(x+pw,y-pw,z);  glVertex3d(x+pw,y-pw,z+ph); glVertex3d(x-pw,y-pw,z+ph);
+   glVertex3d(x-pw,y-pw,z);    glVertex3d(x+pw,y-pw,z);    glVertex3d(x+pw,y-pw,z+ph); glVertex3d(x-pw,y-pw,z+ph);
    glNormal3d( 0, +1, 0);
-   glVertex3d(x+pw,y+pw,z);  glVertex3d(x-pw,y+pw,z);  glVertex3d(x-pw,y+pw,z+ph); glVertex3d(x+pw,y+pw,z+ph);
-   glNormal3d(-1, 0, 0);
-   glVertex3d(x-pw,y+pw,z);  glVertex3d(x-pw,y-pw,z);  glVertex3d(x-pw,y-pw,z+ph); glVertex3d(x-pw,y+pw,z+ph);
-   glNormal3d(+1, 0, 0);
-   glVertex3d(x+pw,y-pw,z);  glVertex3d(x+pw,y+pw,z);  glVertex3d(x+pw,y+pw,z+ph); glVertex3d(x+pw,y-pw,z+ph);
-   glNormal3d( 0, 0, +1);
+   glVertex3d(x+pw,y+pw,z);    glVertex3d(x-pw,y+pw,z);    glVertex3d(x-pw,y+pw,z+ph); glVertex3d(x+pw,y+pw,z+ph);
+   glNormal3d(-1,  0, 0);
+   glVertex3d(x-pw,y+pw,z);    glVertex3d(x-pw,y-pw,z);    glVertex3d(x-pw,y-pw,z+ph); glVertex3d(x-pw,y+pw,z+ph);
+   glNormal3d(+1,  0, 0);
+   glVertex3d(x+pw,y-pw,z);    glVertex3d(x+pw,y+pw,z);    glVertex3d(x+pw,y+pw,z+ph); glVertex3d(x+pw,y-pw,z+ph);
+   glNormal3d( 0,  0, +1);
    glVertex3d(x-pw,y-pw,z+ph); glVertex3d(x+pw,y-pw,z+ph); glVertex3d(x+pw,y+pw,z+ph); glVertex3d(x-pw,y+pw,z+ph);
    glEnd();
 }
@@ -193,7 +195,7 @@ void fence(double cx, double cy, double cz, double hx, double hy)
 
    glColor3f(0.56, 0.43, 0.22);
 
-   double z = cz;
+   double z  = cz;
    double zL = cz + POST_H * 0.33;
    double zU = cz + POST_H * 0.70;
 
@@ -262,14 +264,14 @@ static void ArchFace(double x,
 void bridge(double x, double y, double z, double s)
 {
    const double Ry_OUT = 0.34;
-   const double Ry_IN = 0.32;
+   const double Ry_IN  = 0.32;
    const double Rz_OUT = 0.16;
-   const double Rz_IN = 0.12;
-   const double HW  = 0.30;
-   const double WL  = 0.34;
-   const double DTOP = Rz_OUT + 0.03;
-   const double RL  = 0.03;
-   const double RS  = 0.02;
+   const double Rz_IN  = 0.12;
+   const double HW     = 0.30;
+   const double WL     = 0.34;
+   const double DTOP   = Rz_OUT + 0.03;
+   const double RL     = 0.03;
+   const double RS     = 0.02;
    const double RAMP_LEN = 0.20;
 
    glPushMatrix();
@@ -336,12 +338,12 @@ void bridge(double x, double y, double z, double s)
          glBegin(GL_QUADS);
          if (xs_side > 0)
          {
-            glVertex3d(xs, ya, 0);  glVertex3d(xs, yb, 0);
+            glVertex3d(xs, ya, 0);    glVertex3d(xs, yb, 0);
             glVertex3d(xs, yb, DTOP); glVertex3d(xs, ya, DTOP);
          }
          else
          {
-            glVertex3d(xs, yb, 0);  glVertex3d(xs, ya, 0);
+            glVertex3d(xs, yb, 0);    glVertex3d(xs, ya, 0);
             glVertex3d(xs, ya, DTOP); glVertex3d(xs, yb, DTOP);
          }
          glEnd();
@@ -351,12 +353,12 @@ void bridge(double x, double y, double z, double s)
       glBegin(GL_QUADS);
       if (side > 0)
       {
-         glVertex3d(+HW, yb, 0);  glVertex3d(-HW, yb, 0);
+         glVertex3d(+HW, yb, 0);    glVertex3d(-HW, yb, 0);
          glVertex3d(-HW, yb, DTOP); glVertex3d(+HW, yb, DTOP);
       }
       else
       {
-         glVertex3d(-HW, yb, 0);  glVertex3d(+HW, yb, 0);
+         glVertex3d(-HW, yb, 0);    glVertex3d(+HW, yb, 0);
          glVertex3d(+HW, yb, DTOP); glVertex3d(-HW, yb, DTOP);
       }
       glEnd();
@@ -385,13 +387,13 @@ void bridge(double x, double y, double z, double s)
    for (int side = -1; side <= 1; side += 2)
    {
       double xout = side * HW;
-      double xin = side * (HW - 2*RS);
+      double xin  = side * (HW - 2*RS);
       double rtop = DTOP + RL;
 
       glBegin(GL_QUADS);
       glNormal3d(0, 0, +1);
       glVertex3d(xout, -WL, rtop); glVertex3d(xin, -WL, rtop);
-      glVertex3d(xin, +WL, rtop); glVertex3d(xout, +WL, rtop);
+      glVertex3d(xin,  +WL, rtop); glVertex3d(xout, +WL, rtop);
       glNormal3d(side, 0, 0);
       glVertex3d(xout, -WL, DTOP); glVertex3d(xout, +WL, DTOP);
       glVertex3d(xout, +WL, rtop); glVertex3d(xout, -WL, rtop);
@@ -400,10 +402,10 @@ void bridge(double x, double y, double z, double s)
       glVertex3d(xin, -WL, rtop); glVertex3d(xin, +WL, rtop);
       glNormal3d(0, -1, 0);
       glVertex3d(xout, -WL, DTOP); glVertex3d(xin, -WL, DTOP);
-      glVertex3d(xin, -WL, rtop); glVertex3d(xout, -WL, rtop);
+      glVertex3d(xin,  -WL, rtop); glVertex3d(xout, -WL, rtop);
       glNormal3d(0, +1, 0);
-      glVertex3d(xin, +WL, DTOP); glVertex3d(xout, +WL, DTOP);
-      glVertex3d(xout, +WL, rtop); glVertex3d(xin, +WL, rtop);
+      glVertex3d(xin,  +WL, DTOP); glVertex3d(xout, +WL, DTOP);
+      glVertex3d(xout, +WL, rtop); glVertex3d(xin,  +WL, rtop);
       glEnd();
    }
 
@@ -418,12 +420,12 @@ void bridge(double x, double y, double z, double s)
       if (side > 0)
       {
          glVertex3d(-HW, ys, DTOP); glVertex3d(+HW, ys, DTOP);
-         glVertex3d(+HW, ye, 0);  glVertex3d(-HW, ye, 0);
+         glVertex3d(+HW, ye, 0);    glVertex3d(-HW, ye, 0);
       }
       else
       {
          glVertex3d(+HW, ys, DTOP); glVertex3d(-HW, ys, DTOP);
-         glVertex3d(-HW, ye, 0);  glVertex3d(+HW, ye, 0);
+         glVertex3d(-HW, ye, 0);    glVertex3d(+HW, ye, 0);
       }
       glEnd();
 
@@ -432,16 +434,16 @@ void bridge(double x, double y, double z, double s)
       if (side > 0)
       {
          glNormal3d(+1, 0, 0);
-         glVertex3d(+HW, ys, 0);  glVertex3d(+HW, ye, 0);  glVertex3d(+HW, ys, DTOP);
+         glVertex3d(+HW, ys, 0);    glVertex3d(+HW, ye, 0);    glVertex3d(+HW, ys, DTOP);
          glNormal3d(-1, 0, 0);
-         glVertex3d(-HW, ys, DTOP); glVertex3d(-HW, ye, 0);  glVertex3d(-HW, ys, 0);
+         glVertex3d(-HW, ys, DTOP); glVertex3d(-HW, ye, 0);    glVertex3d(-HW, ys, 0);
       }
       else
       {
          glNormal3d(+1, 0, 0);
-         glVertex3d(+HW, ys, DTOP); glVertex3d(+HW, ye, 0);  glVertex3d(+HW, ys, 0);
+         glVertex3d(+HW, ys, DTOP); glVertex3d(+HW, ye, 0);    glVertex3d(+HW, ys, 0);
          glNormal3d(-1, 0, 0);
-         glVertex3d(-HW, ys, 0);  glVertex3d(-HW, ye, 0);  glVertex3d(-HW, ys, DTOP);
+         glVertex3d(-HW, ys, 0);    glVertex3d(-HW, ye, 0);    glVertex3d(-HW, ys, DTOP);
       }
       glEnd();
 
@@ -460,12 +462,12 @@ void bridge(double x, double y, double z, double s)
 static void Box(double x0, double x1, double y0, double y1, double z0, double z1)
 {
    glBegin(GL_QUADS);
-   glNormal3d( 0, 0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
-   glNormal3d( 0, 0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
-   glNormal3d( 0, -1, 0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
-   glNormal3d( 0, +1, 0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
-   glNormal3d(-1, 0, 0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
-   glNormal3d(+1, 0, 0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
+   glNormal3d( 0,  0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
+   glNormal3d( 0,  0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
+   glNormal3d( 0, -1,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
+   glNormal3d( 0, +1,  0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
+   glNormal3d(-1,  0,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
+   glNormal3d(+1,  0,  0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
    glEnd();
 }
 
@@ -483,6 +485,8 @@ static void Pole_BS(double r, double z0, double z1)
 
 void busstop(double x, double y, double z, double s)
 {
+   //disc_table[n_disc++] = (Disc){x, y, 0.6*s};
+
    glPushMatrix();
    glTranslated(x, y, z);
    glScaled(s, s, s);
@@ -496,8 +500,8 @@ void busstop(double x, double y, double z, double s)
    const double CP = 0.030;
 
    glColor3f(0.32, 0.32, 0.35);
-   Box(-CP, +CP, -SW-CP, -SW+CP, 0, SH+0.09);
-   Box(-CP, +CP, +SW-CP, +SW+CP, 0, SH+0.09);
+   Box(-CP, +CP,   -SW-CP, -SW+CP, 0, SH+0.09);
+   Box(-CP, +CP,   +SW-CP, +SW+CP, 0, SH+0.09);
    Box(SD-CP,SD+CP,-SW-CP, -SW+CP, 0, SH+0.09);
    Box(SD-CP,SD+CP,+SW-CP, +SW+CP, 0, SH+0.09);
 

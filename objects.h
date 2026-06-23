@@ -2,11 +2,18 @@
 #define OBJECTS_H
 #include "CSCIx229.h"
 
-// Shared rendering state defined in magic.c
+// Shared rendering state defined in final.c
 extern unsigned int texture[];
 extern unsigned int sky[];
 extern int ntex;
 extern int daylight;
+
+// Shared bounding disc defined in final.c
+typedef struct {float wx, wy, r;} Disc;
+extern Disc disc_table[32];
+extern int n_disc;
+int carCollide(double cx, double cy);
+void drawBounds(void);
 
 // Texture indices
 #define TEX_TRUNK    0

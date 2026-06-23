@@ -17,6 +17,8 @@ void SolidPlane(double x,  double y,  double z,
                 double ux, double uy, double uz,
                 double s)
 {
+   disc_table[n_disc++] = (Disc){x, y, 0.6*s};
+
    const double wid  =  0.05;
    const double nose = +0.50;
    const double cone =  0.20;
@@ -166,6 +168,7 @@ static void DrawWheel(double r, double ri, double hw)
 
 void car(double x, double y, double z, double s, double th)
 {
+
    glPushMatrix();
    glTranslated(x, y, z);
    glRotated(th, 0, 0, 1);
@@ -324,6 +327,8 @@ static void Wheel(double cx, double cy, double cz, double r, double ri, double h
 
 void bus(double x, double y, double z, double s)
 {
+   //disc_table[n_disc++] = (Disc){x, y, 1.5*s};
+
    glPushMatrix();
    glTranslated(x, y, z);
    glScaled(s, s, s);
