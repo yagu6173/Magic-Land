@@ -31,7 +31,7 @@
 #include "objects.h"
 
 // Projection parameters
-int axes=1;       //  Display axes
+int axes=0;       //  Display axes
 int mode=0;       //  Projection mode
 int th=0;         //  Azimuth of view angle rotating around (0,0,1)
 int ph=0;         //  Elevation of view angle rotating around (1,0,0)
@@ -44,7 +44,7 @@ double asp=1;     //  Aspect ratio
 double dim=5.0;   //  Size of world
 const char* text[] = {"Perspective","First Person", "Third Person",};
 double FV_Ex = 0.0;
-double FV_Ey = -3.0;
+double FV_Ey = -4.0;
 double FV_Ez = 1;
 
 // Lighting parameters
@@ -75,20 +75,20 @@ int fog        = 0;
 float fogDensity = 0.10f;
 
 // Car movement state
-double carX  = -0.3;
+double carX  = -0.15;
 double carY  = -1.5;
 double carTh = 180.0;
 int    carControl = 0;  /* 0 = arrow keys move view, 1 = arrow keys drive car */
 
 // Collision detection
 int bound = 1; // 1 = show bounding box/disc
-Disc disc_table[32]; // Maximum number of objects
-int n_disc = 0; // Tracking the number of discs
+Bound bound_table[32];
+int n_bound = 0;
 
 
-/*
- *  Set projection
- */
+// --------- Initialization Done -----------
+
+// Set projection
 static void Project()
 {
    glMatrixMode(GL_PROJECTION);
@@ -98,19 +98,17 @@ static void Project()
    glLoadIdentity();
 }
 
-/*
- *  OpenGL (GLUT) calls this routine to display the scene
- */
+// OpenGL (GLUT) calls this routine to display the scene
 void display()
 {
-   n_disc=0;   // restart counting the bounding disc to avoid segment fault
+   n_bound=0;
    glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
    glEnable(GL_DEPTH_TEST);
    glLoadIdentity();
 
    if (mode==2)
    {
-      /* Third-person: fixed offset behind and above the car */
+      // Third-person: fixed offset behind and above the car
       double eyeX = carX + 2.2*Sin(carTh);
       double eyeY = carY - 2.2*Cos(carTh);
       gluLookAt(eyeX, eyeY, 0.9,
@@ -279,25 +277,26 @@ void display()
    SolidPlane(1,-0.5,0.05, 0,1,0, 0,0,1, 1);
    house( 2, 1.5,0, 0.5,0.5,0.5,  0);
    house(-2,-1,0, 0.3,0.2,0.5, 90);
-   fence(-2,-1,0, 0.35, 0.45);
+   fence(-2,-1,0, 0.3+0.2, 0.2+0.2, 90);
    tree(-2,-2,0, 0.5);
    tree( 1, 2,0, 0.4);
-   tree( 1,-2,0, 0.8);
-   tree(-1, 1,0, 0.2);
+   // tree( 1,-2,0, 0.8);
+   // tree(-1, 1,0, 0.2);
    car(carX, carY, 0, 0.5, carTh);
    streetlamp(0.5,  1.2, 0, 1.0);
-   stopsign(  0.5, -1.8, 0, 1.0);
+   //stopsign(  0.5, -1.8, 0, 1.0);
    bridge(-1, 0, 0, 1.0);
    boat(-2.0, 2.0, 0.01, 0.65);
    giraffe(1.7, -2.0, 0, 0.5);
-   bus(0.05, 1.5, 0, 0.45);
-   busstop(0.55, 1.5, 0, 0.80);
+   bus(0.1, 1.5, 0, 0.45);
+   //busstop(0.55, 1.5, 0, 0.80);
    fractaltree(2.5, 2.5, 0, 0.55);
+   fractaltree(-1.0, -2.0, 0, 0.3);
    trafficlight(0.5, -0.6, 0, 0.85);
    /* L-system plants — grammar strings: F draws a segment, +/- branch, [/] push/pop */
-   lsystem(-0.5, -1, 0, 0.55,   0, "F", "F[+F][-F]",         4, 0.30, 25.0, 0.06);
+   lsystem(-0.5, 1, 0, 0.55,   0, "F", "F[+F][-F]",         4, 0.30, 25.0, 0.06);
    lsystem(-2.5,-2.5, 0, 0.50,  30, "F", "FF[+F]F[-F]F",       2, 0.25, 22.0, 0.07);
-   lsystem( 1.0,-2.5, 0, 0.48,  75, "F", "F[+F]F[-F][F]",      4, 0.18, 20.0, 0.04);
+   lsystem( 1.0,-2.5, 0, 0.48,  90, "F", "F[+F]F[-F][F]",      3, 0.18, 20.0, 0.04);
    lsystem( 2.5,-2.0, 0, 0.45, 120, "F", "F[-F][+F][-F][+F]",  3, 0.22, 32.0, 0.05);
 
    if (bound) drawBounds();
@@ -363,8 +362,8 @@ void special(int key,int x,int y)
    {
       /* Car control mode: arrows steer and drive the car */
       const double speed = 0.15;
-      if      (key == GLUT_KEY_LEFT)  carTh -= 5;
-      else if (key == GLUT_KEY_RIGHT) carTh += 5;
+      if      (key == GLUT_KEY_LEFT)  carTh += 5;
+      else if (key == GLUT_KEY_RIGHT) carTh -= 5;
       else if (key == GLUT_KEY_UP)
       {
          double nx = carX - speed * Sin(carTh);
@@ -411,7 +410,7 @@ void key(unsigned char ch,int x,int y)
    else if (ch == '0')
    {
       th = ph = step = 0;
-      FV_Ex = 0; FV_Ey = -3.0; alpha = 0;
+      FV_Ex = 0; FV_Ey = -4.0; alpha = 0;
    }
    else if (ch == 'a' || ch == 'A')      axes  = 1-axes;
    else if (ch == '-' && ch>1)           fov--;

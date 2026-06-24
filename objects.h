@@ -8,12 +8,21 @@ extern unsigned int sky[];
 extern int ntex;
 extern int daylight;
 
-// Shared bounding disc defined in final.c
-typedef struct {float wx, wy, r;} Disc;
-extern Disc disc_table[32];
-extern int n_disc;
+// Shared bounding disc/polygon defined in final.c
+typedef struct{
+    int type; // 0 for disc, 1 for polygon
+    float wx, wy, th;
+    float r;
+    int n;
+    float vx[8];
+    float vy[8];
+} Bound;
+extern Bound bound_table[32];
+extern int n_bound;
+extern double carX, carY, carTh;
 int carCollide(double cx, double cy);
 void drawBounds(void);
+
 
 // Texture indices
 #define TEX_TRUNK    0
@@ -40,7 +49,7 @@ void car(double x, double y, double z, double s, double th);
 void streetlamp(double x, double y, double z, double s);
 void stopsign(double x, double y, double z, double s);
 void bridge(double x, double y, double z, double s);
-void fence(double cx, double cy, double cz, double hx, double hy);
+void fence(double cx, double cy, double cz, double hx, double hy, double th);
 void boat(double x, double y, double z, double s);
 void giraffe(double x, double y, double z, double s);
 void bus(double x, double y, double z, double s);

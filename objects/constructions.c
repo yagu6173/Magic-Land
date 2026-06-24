@@ -8,7 +8,10 @@
 
 void house(double x, double y, double z, double dx, double dy, double dz, double th)
 {
-   disc_table[n_disc++] = (Disc){x, y, sqrt(dx*dx+dy*dy)};
+   bound_table[n_bound++] = (Bound){.type=1, .wx=(float)x, .wy=(float)y, .th=(float)th,
+                                    .n=4,
+                                    .vx={-(float)dx,(float)dx,(float)dx,-(float)dx},
+                                    .vy={-(float)dy,-(float)dy,(float)dy,(float)dy}};
 
    glPushMatrix();
    glTranslated(x,y,z);
@@ -189,21 +192,29 @@ static void YRail(double xc, double ya, double yb, double z)
    glEnd();
 }
 
-void fence(double cx, double cy, double cz, double hx, double hy)
+void fence(double cx, double cy, double cz, double hx, double hy, double th)
 {
+   bound_table[n_bound++] = (Bound){.type=1, .wx=(float)cx, .wy=(float)cy, .th=(float)th,
+                                 .n=4,
+                                 .vx={-(float)hx,(float)hx,(float)hx,-(float)hx},
+                                 .vy={-(float)hy,-(float)hy,(float)hy,(float)hy}};
+
+   glPushMatrix();
+   glTranslated(cx, cy, cz);
+   glRotated(th, 0, 0, 1);                              
    glDisable(GL_TEXTURE_2D);
 
    glColor3f(0.56, 0.43, 0.22);
 
-   double z  = cz;
-   double zL = cz + POST_H * 0.33;
-   double zU = cz + POST_H * 0.70;
+   double z  = 0;
+   double zL = POST_H * 0.33;
+   double zU = POST_H * 0.70;
 
    int nx = (int)((2.0*hx + MAX_SP - 0.001) / MAX_SP);
    int ny = (int)((2.0*hy + MAX_SP - 0.001) / MAX_SP);
 
-   double x0 = cx - hx, x1 = cx + hx;
-   double y0 = cy - hy, y1 = cy + hy;
+   double x0 = -hx, x1 = hx;
+   double y0 = -hy, y1 = hy;
    double dx = 2.0*hx / nx;
    double dy = 2.0*hy / ny;
 
@@ -234,14 +245,12 @@ void fence(double cx, double cy, double cz, double hx, double hy)
       Post(x0, py, z);
       if (i < ny) { YRail(x0, py, py-dy, zL); YRail(x0, py, py-dy, zU); }
    }
+   glPopMatrix();
 }
 
 /* ── bridge ────────────────────────────────────────────────────── */
 
-static void ArchFace(double x,
-                     double Ry, double Rz,
-                     double ry, double rz,
-                     int flipWinding)
+static void ArchFace(double x, double Ry, double Rz, double ry, double rz, int flipWinding)
 {
    glNormal3d(flipWinding ? -1 : 1, 0, 0);
    glBegin(GL_QUAD_STRIP);

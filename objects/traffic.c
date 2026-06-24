@@ -1,7 +1,7 @@
 #include "../objects.h"
 
 /* ================================================================
- * traffic.c — stopsign, streetlamp, trafficlight
+ *  traffic.c — stopsign, streetlamp, trafficlight
  * ================================================================ */
 
 /* Shared pole helper — used by all three objects in this file */
@@ -21,6 +21,7 @@ static void Pole(double r, double z0, double z1)
 
 void stopsign(double x, double y, double z, double s)
 {
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)x, .wy=(float)y, .r=(float)(0.025*s)};
    glPushMatrix();
    glTranslated(x, y, z);
    glScaled(s, s, s);
@@ -54,11 +55,11 @@ void stopsign(double x, double y, double z, double s)
    glBegin(GL_QUADS);
    for (int i = 0; i < 8; i++)
    {
-      double a1 = 22.5 + i*45.0;
-      double a2 = 22.5 + (i+1)*45.0;
+      double a1  = 22.5 + i*45.0;
+      double a2  = 22.5 + (i+1)*45.0;
       double mid = 22.5 + (i+0.5)*45.0;
-      float y1 = 0.20*Cos(a1), z1 = 1.3 + 0.20*Sin(a1);
-      float y2 = 0.20*Cos(a2), z2 = 1.3 + 0.20*Sin(a2);
+      float y1 = 0.20*Cos(a1),  z1 = 1.3 + 0.20*Sin(a1);
+      float y2 = 0.20*Cos(a2),  z2 = 1.3 + 0.20*Sin(a2);
       glNormal3f(0, Cos(mid), Sin(mid));
       glVertex3f(0.00, y1, z1);
       glVertex3f(0.00, y2, z2);
@@ -84,6 +85,7 @@ void stopsign(double x, double y, double z, double s)
 
 void streetlamp(double x, double y, double z, double s)
 {
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)x, .wy=(float)y, .r=(float)(0.03*s)};
    glPushMatrix();
    glTranslated(x, y, z);
    glScaled(s, s, s);
@@ -95,17 +97,17 @@ void streetlamp(double x, double y, double z, double s)
 
    glBegin(GL_QUADS);
    glNormal3f(0, 0, +1);
-   glVertex3f( 0, -0.02, 1.22); glVertex3f(-0.25, -0.02, 1.22);
-   glVertex3f(-0.25, +0.02, 1.22); glVertex3f( 0, +0.02, 1.22);
+   glVertex3f(   0, -0.02, 1.22); glVertex3f(-0.25, -0.02, 1.22);
+   glVertex3f(-0.25, +0.02, 1.22); glVertex3f(   0, +0.02, 1.22);
    glNormal3f(0, 0, -1);
-   glVertex3f( 0, +0.02, 1.18); glVertex3f(-0.25, +0.02, 1.18);
-   glVertex3f(-0.25, -0.02, 1.18); glVertex3f( 0, -0.02, 1.18);
+   glVertex3f(   0, +0.02, 1.18); glVertex3f(-0.25, +0.02, 1.18);
+   glVertex3f(-0.25, -0.02, 1.18); glVertex3f(   0, -0.02, 1.18);
    glNormal3f(0, +1, 0);
-   glVertex3f( 0, +0.02, 1.18); glVertex3f(-0.25, +0.02, 1.18);
-   glVertex3f(-0.25, +0.02, 1.22); glVertex3f( 0, +0.02, 1.22);
+   glVertex3f(   0, +0.02, 1.18); glVertex3f(-0.25, +0.02, 1.18);
+   glVertex3f(-0.25, +0.02, 1.22); glVertex3f(   0, +0.02, 1.22);
    glNormal3f(0, -1, 0);
-   glVertex3f(-0.25, -0.02, 1.18); glVertex3f( 0, -0.02, 1.18);
-   glVertex3f( 0, -0.02, 1.22); glVertex3f(-0.25, -0.02, 1.22);
+   glVertex3f(-0.25, -0.02, 1.18); glVertex3f(   0, -0.02, 1.18);
+   glVertex3f(   0, -0.02, 1.22); glVertex3f(-0.25, -0.02, 1.22);
    glNormal3f(-1, 0, 0);
    glVertex3f(-0.25, -0.02, 1.18); glVertex3f(-0.25, +0.02, 1.18);
    glVertex3f(-0.25, +0.02, 1.22); glVertex3f(-0.25, -0.02, 1.22);
@@ -146,6 +148,8 @@ void streetlamp(double x, double y, double z, double s)
 
 void trafficlight(double x, double y, double z, double s)
 {
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)x, .wy=(float)y, .r=(float)(0.03*s)};
+
    glPushMatrix();
    glTranslated(x, y, z);
    glScaled(s, s, s);
@@ -155,10 +159,10 @@ void trafficlight(double x, double y, double z, double s)
    glColor3f(0.28, 0.28, 0.30);
    Pole(0.03, 0, 1.08);
 
-   const double HX = 0.09;
-   const double HY = 0.07;
-   const double HZb = 1.08;
-   const double HZt = 1.54;
+   const double HX  =  0.09;
+   const double HY  =  0.07;
+   const double HZb =  1.08;
+   const double HZt =  1.54;
 
    glColor3f(0.12, 0.12, 0.14);
    glBegin(GL_QUADS);
@@ -183,12 +187,12 @@ void trafficlight(double x, double y, double z, double s)
    glEnd();
 
    glColor3f(0.10, 0.10, 0.12);
-   const double LR = 0.055;
-   const double ZR = HZb + 0.38;
-   const double ZY = HZb + 0.23;
-   const double ZG = HZb + 0.08;
-   const double VS = 0.02;
-   const double VD = 0.05;
+   const double LR  = 0.055;
+   const double ZR  = HZb + 0.38;
+   const double ZY  = HZb + 0.23;
+   const double ZG  = HZb + 0.08;
+   const double VS  = 0.02;
+   const double VD  = 0.05;
 
    double visorZ[3] = { ZR, ZY, ZG };
    for (int v = 0; v < 3; v++)
@@ -196,13 +200,13 @@ void trafficlight(double x, double y, double z, double s)
       double vz = visorZ[v] + LR + VS;
       glBegin(GL_QUADS);
       glNormal3d(0, 0, +1);
-      glVertex3d(-LR, -HY,  vz+VS); glVertex3d(+LR, -HY,  vz+VS);
+      glVertex3d(-LR, -HY,    vz+VS); glVertex3d(+LR, -HY,    vz+VS);
       glVertex3d(+LR, -HY-VD, vz+VS); glVertex3d(-LR, -HY-VD, vz+VS);
       glNormal3d(0, -1, 0);
       glVertex3d(-LR, -HY-VD, vz-VS); glVertex3d(+LR, -HY-VD, vz-VS);
       glVertex3d(+LR, -HY-VD, vz+VS); glVertex3d(-LR, -HY-VD, vz+VS);
       glNormal3d(0, 0, -1);
-      glVertex3d(+LR, -HY,  vz-VS); glVertex3d(-LR, -HY,  vz-VS);
+      glVertex3d(+LR, -HY,    vz-VS); glVertex3d(-LR, -HY,    vz-VS);
       glVertex3d(-LR, -HY-VD, vz-VS); glVertex3d(+LR, -HY-VD, vz-VS);
       glEnd();
    }
