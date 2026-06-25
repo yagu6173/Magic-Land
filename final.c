@@ -1,5 +1,5 @@
 /*
- *  Final Project
+ *  Final Project - Magic Land
  *
  *
  *  Key bindings:
@@ -45,7 +45,7 @@ double dim=5.0;   //  Size of world
 const char* text[] = {"Perspective","First Person", "Third Person",};
 double FV_Ex = 0.0;
 double FV_Ey = -4.0;
-double FV_Ez = 1;
+double FV_Ez = 0.5;
 
 // Lighting parameters
 int light     =   1;  //  Lighting enabled
@@ -81,7 +81,7 @@ double carTh = 180.0;
 int    carControl = 0;  /* 0 = arrow keys move view, 1 = arrow keys drive car */
 
 // Collision detection
-int bound = 1; // 1 = show bounding box/disc
+int bound = 0; // 1 = show bounding box/disc
 Bound bound_table[32];
 int n_bound = 0;
 
@@ -194,7 +194,7 @@ void display()
          glLightfv(GL_LIGHT0, GL_DIFFUSE,  Diffuse);
          glLightfv(GL_LIGHT0, GL_SPECULAR, Specular);
          glLightfv(GL_LIGHT0, GL_POSITION, Position);
-         glDisable(GL_LIGHT1); glDisable(GL_LIGHT2); glDisable(GL_LIGHT3);
+         glDisable(GL_LIGHT1); glDisable(GL_LIGHT2); glDisable(GL_LIGHT3); glDisable(GL_LIGHT4);
          //  Marker ball
          glDisable(GL_LIGHTING);
          glColor3f(1,1,0);
@@ -212,19 +212,30 @@ void display()
          glLightModelfv(GL_LIGHT_MODEL_AMBIENT, GlobAmb);
          glDisable(GL_LIGHT0);
 
-         //  Streetlamp at world (0.5, 1.2, ~1.5) — warm yellow point light
-         float LampPos[]  = {0.50f, 1.20f, 1.50f, 1.0f};
+         //  Streetlamps — warm yellow point lights, one per lamp geometry
          float LampAmb[]  = {0.05f, 0.04f, 0.01f, 1.0f};
          float LampDiff[] = {0.90f, 0.80f, 0.40f, 1.0f};
          float LampSpec[] = {0.60f, 0.50f, 0.20f, 1.0f};
+
+         float Lamp1Pos[] = {-0.25f, -2.0f, 1.20f, 1.0f};
          glEnable(GL_LIGHT1);
          glLightfv(GL_LIGHT1, GL_AMBIENT,  LampAmb);
          glLightfv(GL_LIGHT1, GL_DIFFUSE,  LampDiff);
          glLightfv(GL_LIGHT1, GL_SPECULAR, LampSpec);
-         glLightfv(GL_LIGHT1, GL_POSITION, LampPos);
+         glLightfv(GL_LIGHT1, GL_POSITION, Lamp1Pos);
          glLightf (GL_LIGHT1, GL_CONSTANT_ATTENUATION,  0.5f);
          glLightf (GL_LIGHT1, GL_LINEAR_ATTENUATION,    0.4f);
          glLightf (GL_LIGHT1, GL_QUADRATIC_ATTENUATION, 0.05f);
+
+         float Lamp2Pos[] = {-0.25f, +2.0f, 1.20f, 1.0f};
+         glEnable(GL_LIGHT4);
+         glLightfv(GL_LIGHT4, GL_AMBIENT,  LampAmb);
+         glLightfv(GL_LIGHT4, GL_DIFFUSE,  LampDiff);
+         glLightfv(GL_LIGHT4, GL_SPECULAR, LampSpec);
+         glLightfv(GL_LIGHT4, GL_POSITION, Lamp2Pos);
+         glLightf (GL_LIGHT4, GL_CONSTANT_ATTENUATION,  0.5f);
+         glLightf (GL_LIGHT4, GL_LINEAR_ATTENUATION,    0.4f);
+         glLightf (GL_LIGHT4, GL_QUADRATIC_ATTENUATION, 0.05f);
 
          //  Car headlights — spotlights tracking the car's current position and heading.
          //  Local headlight centres (±0.17, +0.9, 0.32) scaled by 0.5 = (±0.085, 0.45, 0.16).
@@ -235,7 +246,7 @@ void display()
          float HLSpec[] = {1.00f, 1.00f, 0.90f, 1.0f};
          /* Forward direction of car in world space */
          float HLDir[]  = {(float)(-sinA), (float)cosA, -0.15f};
-
+         
          float HL2Pos[] = {
             (float)(carX + 0.085*cosA - 0.45*sinA),   /* right headlight x */
             (float)(carY + 0.085*sinA + 0.45*cosA),   /* right headlight y */
@@ -274,7 +285,7 @@ void display()
 
    land(3,3,3);
    pond(-2.0, 2.0, 0, 0.9, 0.8);
-   SolidPlane(1,-0.5,0.05, 0,1,0, 0,0,1, 1);
+   SolidPlane(1,-1,0.05, 0,1,0, 0,0,1, 1);
    house( 2, 1.5,0, 0.5,0.5,0.5,  0);
    house(-2,-1,0, 0.3,0.2,0.5, 90);
    fence(-2,-1,0, 0.3+0.2, 0.2+0.2, 90);
@@ -283,21 +294,23 @@ void display()
    // tree( 1,-2,0, 0.8);
    // tree(-1, 1,0, 0.2);
    car(carX, carY, 0, 0.5, carTh);
-   streetlamp(0.5,  1.2, 0, 1.0);
-   //stopsign(  0.5, -1.8, 0, 1.0);
+   streetlamp(-0.5, -2.0, 0, 180, 1.0);
+   streetlamp(-0.5, 2.0, 0, 180, 1.0);
+   stopsign(0.5, 2.9, 0, -90, 0.5);
    bridge(-1, 0, 0, 1.0);
    boat(-2.0, 2.0, 0.01, 0.65);
    giraffe(1.7, -2.0, 0, 0.5);
-   bus(0.1, 1.5, 0, 0.45);
-   //busstop(0.55, 1.5, 0, 0.80);
+   bus(0.15, 1.5, 0, 0.45);
+   busstop(0.55, 1.5, 0, 0.4, -90);
    fractaltree(2.5, 2.5, 0, 0.55);
    fractaltree(-1.0, -2.0, 0, 0.3);
    trafficlight(0.5, -0.6, 0, 0.85);
-   /* L-system plants — grammar strings: F draws a segment, +/- branch, [/] push/pop */
-   lsystem(-0.5, 1, 0, 0.55,   0, "F", "F[+F][-F]",         4, 0.30, 25.0, 0.06);
-   lsystem(-2.5,-2.5, 0, 0.50,  30, "F", "FF[+F]F[-F]F",       2, 0.25, 22.0, 0.07);
-   lsystem( 1.0,-2.5, 0, 0.48,  90, "F", "F[+F]F[-F][F]",      3, 0.18, 20.0, 0.04);
-   lsystem( 2.5,-2.0, 0, 0.45, 120, "F", "F[-F][+F][-F][+F]",  3, 0.22, 32.0, 0.05);
+   // L-system plants: F draws a branch, +/-/</>= rotate Y/X, [/] push/pop
+   // x, y, z, scale, th, axiom, rule, depth, segLen, angle, radius
+   lsystem(-0.5, 1, 0, 0.55,   0, "F", "F[+F][-F][<F][>F]",         4, 0.30, 25.0, 0.06);
+   lsystem(-2.5,-2.5, 0, 0.50,  30, "F", "FF[+<F][-<F][>F]",       2, 0.25, 22.0, 0.07);
+   lsystem( 1.0,-2.5, 0, 0.48,  90, "F", "F[+F][<F][>F]",      3, 0.18, 20.0, 0.04);
+   lsystem( 2.5,-2.0, 0, 0.45, 120, "F", "F[-F][+F]F[<F][>F]",  3, 0.22, 32.0, 0.05);
 
    if (bound) drawBounds();
 

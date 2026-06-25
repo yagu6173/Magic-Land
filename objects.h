@@ -46,17 +46,17 @@ void SolidPlane(double x, double y, double z,
                 double ux, double uy, double uz,
                 double s);
 void car(double x, double y, double z, double s, double th);
-void streetlamp(double x, double y, double z, double s);
-void stopsign(double x, double y, double z, double s);
+void streetlamp(double x, double y, double z, double th, double s);
+void stopsign(double x, double y, double z, double th, double s);
 void bridge(double x, double y, double z, double s);
 void fence(double cx, double cy, double cz, double hx, double hy, double th);
 void boat(double x, double y, double z, double s);
 void giraffe(double x, double y, double z, double s);
 void bus(double x, double y, double z, double s);
-void busstop(double x, double y, double z, double s);
+void busstop(double x, double y, double z, double s, double th);
 void fractaltree(double x, double y, double z, double s);
 void trafficlight(double x, double y, double z, double s);
-void lsystem(double x, double y, double z, double s, double yaw,
+void lsystem(double x, double y, double z, double s, double th,
              const char* axiom, const char* rule, int depth,
              double segLen, double angle, double radius);
 

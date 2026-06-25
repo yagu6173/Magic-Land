@@ -1,7 +1,7 @@
 #include "../objects.h"
 
 /* ================================================================
- *  constructions.c — house, fence, bridge, busstop
+ *  constructions.c — house, fence, bridge, busstop 
  * ================================================================ */
 
 /* ── house ─────────────────────────────────────────────────────── */
@@ -492,21 +492,27 @@ static void Pole_BS(double r, double z0, double z1)
    glEnd();
 }
 
-void busstop(double x, double y, double z, double s)
+void busstop(double x, double y, double z, double s, double th)
 {
-   //disc_table[n_disc++] = (Disc){x, y, 0.6*s};
-
-   glPushMatrix();
-   glTranslated(x, y, z);
-   glScaled(s, s, s);
-
-   glDisable(GL_TEXTURE_2D);
-
    const double SD = 0.52;
    const double SW = 0.62;
    const double SH = 1.82;
    const double WT = 0.04;
    const double CP = 0.030;
+
+   bound_table[n_bound++] = (Bound){.type=1, .wx=(float)x, .wy=(float)y, .th=(float)th,
+                                    .n=4,
+                                    .vx={-(float)((SW+CP)*s), (float)((SW+CP)*s), (float)((SW+CP)*s), -(float)((SW+CP)*s)},
+                                    .vy={-(float)((SD/2+CP)*s), -(float)((SD/2+CP)*s), (float)((SD/2+CP)*s), (float)((SD/2+CP)*s)}};
+
+   glPushMatrix();
+   glTranslated(x, y, z);
+   glScaled(s, s, s);
+   glRotated(th, 0, 0, 1);
+   glRotated(90, 0, 0, 1);      /* remap: old +X (back wall) → +Y, old ±Y (sides) → ∓X */
+   glTranslated(-SD/2, 0, 0);   /* center shelter on call point */
+
+   glDisable(GL_TEXTURE_2D);
 
    glColor3f(0.32, 0.32, 0.35);
    Box(-CP, +CP,   -SW-CP, -SW+CP, 0, SH+0.09);

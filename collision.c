@@ -1,6 +1,6 @@
 #include "objects.h"
 #include <math.h>
-
+// (assisted by AI coding)
 /* broad phase: disc vs disc */
 static int Hit(double cx1, double cy1, double r1, double cx2, double cy2, double r2)
 {
@@ -58,13 +58,15 @@ static Bound carBound(float cx, float cy)
     return b;
 }
 
-/* narrow: car polygon vs disc obstacle */
+/* narrow: car polygon vs disc — Separating Axis Test
+ * If any axis shows a gap between the two shapes' shadows (projection), no collision.
+ * Axes to try: (1) each edge's outward normal, (2) disc center to the nearest corner. */
 static int polyVsDisc(const Bound *poly, float cx, float cy, float r)
 {
     float wx[8], wy[8];
     worldVerts(poly, wx, wy);
 
-    /* test polygon edge normals */
+    /* axis 1: perpendicular to each edge — catches face collisions */
     for (int i = 0; i < poly->n; i++)
     {
         int j = (i+1) % poly->n;
@@ -76,11 +78,11 @@ static int polyVsDisc(const Bound *poly, float cx, float cy, float r)
 
         float mn, mx;
         projectPoly(wx, wy, poly->n, ax, ay, &mn, &mx);
-        float dc = cx*ax + cy*ay;
-        if (dc+r < mn || dc-r > mx) return 0;
+        float dc = cx*ax + cy*ay;               /* disc center projected */
+        if (dc+r < mn || dc-r > mx) return 0;  /* gap → no collision */
     }
 
-    /* test axis: disc center to nearest vertex */
+    /* axis 2: disc center → nearest vertex — catches corner collisions */
     float bestDist = 1e9f;
     int best = 0;
     for (int i = 0; i < poly->n; i++)
@@ -97,9 +99,10 @@ static int polyVsDisc(const Bound *poly, float cx, float cy, float r)
         float mn, mx;
         projectPoly(wx, wy, poly->n, ax, ay, &mn, &mx);
         float dc = cx*ax + cy*ay;
-        if (dc+r < mn || dc-r > mx) return 0;
+        if (dc+r < mn || dc-r > mx) return 0;  /* gap → no collision */
     }
-    return 1;
+
+    return 1;  /* all axes overlap → collision */
 }
 
 /* narrow: car polygon vs polygon obstacle */

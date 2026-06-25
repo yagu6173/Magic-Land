@@ -1,7 +1,7 @@
 #include "../objects.h"
 
 /* ================================================================
- *  traffic.c — stopsign, streetlamp, trafficlight
+ *  traffic.c — stopsign, streetlamp, trafficlight, giraffe
  * ================================================================ */
 
 /* Shared pole helper — used by all three objects in this file */
@@ -19,11 +19,12 @@ static void Pole(double r, double z0, double z1)
 
 /* ── stopsign ──────────────────────────────────────────────────── */
 
-void stopsign(double x, double y, double z, double s)
+void stopsign(double x, double y, double z, double th, double s)
 {
    bound_table[n_bound++] = (Bound){.type=0, .wx=(float)x, .wy=(float)y, .r=(float)(0.025*s)};
    glPushMatrix();
    glTranslated(x, y, z);
+   glRotated(th, 0, 0, 1);
    glScaled(s, s, s);
 
    glDisable(GL_TEXTURE_2D);
@@ -83,11 +84,12 @@ void stopsign(double x, double y, double z, double s)
 
 /* ── streetlamp ────────────────────────────────────────────────── */
 
-void streetlamp(double x, double y, double z, double s)
+void streetlamp(double x, double y, double z, double th, double s)
 {
    bound_table[n_bound++] = (Bound){.type=0, .wx=(float)x, .wy=(float)y, .r=(float)(0.03*s)};
    glPushMatrix();
    glTranslated(x, y, z);
+   glRotated(th, 0, 0, 1);
    glScaled(s, s, s);
 
    glDisable(GL_TEXTURE_2D);
@@ -238,6 +240,119 @@ void trafficlight(double x, double y, double z, double s)
    glVertex3d(0, LY, ZG);
    for (int a = 0; a <= 360; a += 15)
       glVertex3d(LR*Cos(a), LY, ZG + LR*Sin(a));
+   glEnd();
+
+   glDisable(GL_POLYGON_OFFSET_FILL);
+
+   glPopMatrix();
+}
+
+
+/* ── giraffe ───────────────────────────────────────────────────── */
+
+static void Box_G(double x0, double x1, double y0, double y1, double z0, double z1)
+{
+   glBegin(GL_QUADS);
+   glNormal3d( 0,  0, -1); glVertex3d(x0,y0,z0); glVertex3d(x1,y0,z0); glVertex3d(x1,y1,z0); glVertex3d(x0,y1,z0);
+   glNormal3d( 0,  0, +1); glVertex3d(x0,y0,z1); glVertex3d(x0,y1,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y0,z1);
+   glNormal3d( 0, -1,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y0,z1); glVertex3d(x1,y0,z1); glVertex3d(x1,y0,z0);
+   glNormal3d( 0, +1,  0); glVertex3d(x0,y1,z0); glVertex3d(x1,y1,z0); glVertex3d(x1,y1,z1); glVertex3d(x0,y1,z1);
+   glNormal3d(-1,  0,  0); glVertex3d(x0,y0,z0); glVertex3d(x0,y1,z0); glVertex3d(x0,y1,z1); glVertex3d(x0,y0,z1);
+   glNormal3d(+1,  0,  0); glVertex3d(x1,y0,z0); glVertex3d(x1,y0,z1); glVertex3d(x1,y1,z1); glVertex3d(x1,y1,z0);
+   glEnd();
+}
+
+static void Cyl(double r, double z0, double z1)
+{
+   glBegin(GL_QUAD_STRIP);
+   for (int a = 0; a <= 360; a += 20)
+   {
+      glNormal3d(Cos(a), Sin(a), 0);
+      glVertex3d(r*Cos(a), r*Sin(a), z0);
+      glVertex3d(r*Cos(a), r*Sin(a), z1);
+   }
+   glEnd();
+}
+
+void giraffe(double x, double y, double z, double s)
+{
+   const double LEG_H  = 0.55;
+   const double BODY_T = 0.20;
+   const double BZ     = LEG_H;
+
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)(x-0.11*s), .wy=(float)(y-0.30*s), .r=(float)(0.04*s)};
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)(x+0.11*s), .wy=(float)(y-0.30*s), .r=(float)(0.04*s)};
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)(x+0.11*s), .wy=(float)(y+0.30*s), .r=(float)(0.04*s)};
+   bound_table[n_bound++] = (Bound){.type=0, .wx=(float)(x-0.11*s), .wy=(float)(y+0.30*s), .r=(float)(0.04*s)};
+
+   glPushMatrix();
+   glTranslated(x, y, z);
+   glScaled(s, s, s);
+
+   glDisable(GL_TEXTURE_2D);
+
+   // ---- Legs ----
+   glColor3f(0.75, 0.52, 0.18);
+   glPushMatrix(); glTranslated(+0.11, +0.30, 0); Cyl(0.04, 0, LEG_H); glPopMatrix();
+   glPushMatrix(); glTranslated(-0.11, +0.30, 0); Cyl(0.04, 0, LEG_H); glPopMatrix();
+   glPushMatrix(); glTranslated(+0.11, -0.30, 0); Cyl(0.04, 0, LEG_H); glPopMatrix();
+   glPushMatrix(); glTranslated(-0.11, -0.30, 0); Cyl(0.04, 0, LEG_H); glPopMatrix();
+
+   // ---- Body ----
+   glColor3f(0.86, 0.60, 0.20);
+   Box_G(-0.17, +0.17, -0.38, +0.38, BZ, BZ + BODY_T);
+
+   // ---- Neck + head ----
+   glPushMatrix();
+   glTranslated(0, 0.36, BZ + BODY_T);
+   glRotated(-30, 1, 0, 0);
+
+   glColor3f(0.86, 0.60, 0.20);
+   Box_G(-0.07, +0.07, -0.07, +0.07, 0, 0.78);
+
+   glTranslated(0, 0, 0.78);
+
+   glColor3f(0.80, 0.54, 0.17);
+   Box_G(-0.09, +0.09, -0.20, +0.06, 0, 0.13);
+
+   glColor3f(0.18, 0.10, 0.04);
+   glNormal3d(0, -1, 0);
+   glBegin(GL_QUADS);
+   glVertex3d(+0.04, -0.20, 0.03); glVertex3d(+0.07, -0.20, 0.03);
+   glVertex3d(+0.07, -0.20, 0.06); glVertex3d(+0.04, -0.20, 0.06);
+   glVertex3d(-0.07, -0.20, 0.03); glVertex3d(-0.04, -0.20, 0.03);
+   glVertex3d(-0.04, -0.20, 0.06); glVertex3d(-0.07, -0.20, 0.06);
+   glEnd();
+
+   glColor3f(0.08, 0.05, 0.02);
+   glPushMatrix(); glTranslated(+0.09, -0.04, 0.08); Cyl(0.024, 0, 0.006); glPopMatrix();
+   glPushMatrix(); glTranslated(-0.09, -0.04, 0.08); Cyl(0.024, 0, 0.006); glPopMatrix();
+
+   glColor3f(0.48, 0.30, 0.10);
+   glPushMatrix(); glTranslated(+0.04, -0.02, 0.13); Cyl(0.020, 0, 0.10); glPopMatrix();
+   glPushMatrix(); glTranslated(-0.04, -0.02, 0.13); Cyl(0.020, 0, 0.10); glPopMatrix();
+
+   glPopMatrix();
+
+   // ---- Spots ----
+   glEnable(GL_POLYGON_OFFSET_FILL);
+   glPolygonOffset(-1, -1);
+   glColor3f(0.48, 0.26, 0.06);
+
+   glBegin(GL_QUADS);
+   glNormal3d(+1, 0, 0);
+   glVertex3d(+0.17, +0.06, BZ+0.04); glVertex3d(+0.17, +0.23, BZ+0.04);
+   glVertex3d(+0.17, +0.23, BZ+0.14); glVertex3d(+0.17, +0.06, BZ+0.14);
+   glVertex3d(+0.17, -0.24, BZ+0.08); glVertex3d(+0.17, -0.08, BZ+0.08);
+   glVertex3d(+0.17, -0.08, BZ+0.18); glVertex3d(+0.17, -0.24, BZ+0.18);
+   glNormal3d(-1, 0, 0);
+   glVertex3d(-0.17, -0.22, BZ+0.06); glVertex3d(-0.17, -0.06, BZ+0.06);
+   glVertex3d(-0.17, -0.06, BZ+0.16); glVertex3d(-0.17, -0.22, BZ+0.16);
+   glVertex3d(-0.17, +0.10, BZ+0.09); glVertex3d(-0.17, +0.27, BZ+0.09);
+   glVertex3d(-0.17, +0.27, BZ+0.19); glVertex3d(-0.17, +0.10, BZ+0.19);
+   glNormal3d(0, 0, +1);
+   glVertex3d(-0.09, -0.12, BZ+BODY_T); glVertex3d(+0.09, -0.12, BZ+BODY_T);
+   glVertex3d(+0.09, +0.10, BZ+BODY_T); glVertex3d(-0.09, +0.10, BZ+BODY_T);
    glEnd();
 
    glDisable(GL_POLYGON_OFFSET_FILL);
