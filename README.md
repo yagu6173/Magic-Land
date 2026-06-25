@@ -4,6 +4,8 @@ Magic Land is an interactive 3D OpenGL scene built from the graphics techniques 
 
 The scene contains grass terrain with a river and road crossing, houses with fences, multiple procedural trees, a drivable car with headlights, a street lamp, a traffic light, a bridge, a boat, a giraffe, a bus, and a skybox. Day and night lighting modes are both supported, with the car's spotlights and the street lamp activating at night.
 
+Here's a quick sample view of my scene:  
+![Sample View](image.png)
 ## How to Run
 ### One command
 ```sh
